@@ -12,6 +12,7 @@ function App(): React.JSX.Element {
                 automatically reload.
             </p>
             <h1>ALEX WILSON!!!</h1>
+            <h2>Hello World</h2>
         </div>
     );
 }
