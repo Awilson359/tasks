@@ -5,7 +5,13 @@
  * the number twice.
  */
 export function bookEndList(numbers: number[]): number[] {
-    return numbers;
+    if (numbers.length === 0) {
+        return [];
+    } else if (numbers.length === 1) {
+        return [numbers[0], numbers[0]];
+    }
+    let firstLastNumbers: number[] = [numbers[0], numbers[numbers.length - 1]];
+    return firstLastNumbers;
 }
 
 /**
@@ -13,7 +19,8 @@ export function bookEndList(numbers: number[]): number[] {
  * number has been tripled (multiplied by 3).
  */
 export function tripleNumbers(numbers: number[]): number[] {
-    return numbers;
+    const tripled = numbers.map((num: number): number => num * 3);
+    return tripled;
 }
 
 /**
@@ -21,7 +28,11 @@ export function tripleNumbers(numbers: number[]): number[] {
  * the number cannot be parsed as an integer, convert it to 0 instead.
  */
 export function stringsToIntegers(numbers: string[]): number[] {
-    return [];
+    // let parsedNumbers: number[] = [];
+    const parsed = numbers.map((num: string): number =>
+        Number.isNaN(Number(num)) ? 0 : Number(num),
+    );
+    return parsed;
 }
 
 /**
@@ -32,7 +43,16 @@ export function stringsToIntegers(numbers: string[]): number[] {
  */
 // Remember, you can write functions as lambdas too! They work exactly the same.
 export const removeDollars = (amounts: string[]): number[] => {
-    return [];
+    const noDollarSigns: number[] = amounts.map((value: string): number =>
+        value[0] === "$" ?
+            Number.isNaN(Number(value.slice(1))) ?
+                0
+            :   Number(value.slice(1))
+        : Number.isNaN(Number(value)) ? 0
+        : Number(value),
+    );
+
+    return noDollarSigns;
 };
 
 /**
@@ -41,7 +61,16 @@ export const removeDollars = (amounts: string[]): number[] => {
  * in question marks ("?").
  */
 export const shoutIfExclaiming = (messages: string[]): string[] => {
-    return [];
+    const shoutMessages: string[] = messages.map((message: string): string => {
+        if (message[message.length - 1] === "!") {
+            message = message.toUpperCase();
+        }
+        return message;
+    });
+    const noQuestionMarks: string[] = shoutMessages.filter(
+        (message: string): boolean => message[message.length - 1] !== "?",
+    );
+    return noQuestionMarks;
 };
 
 /**
@@ -49,7 +78,14 @@ export const shoutIfExclaiming = (messages: string[]): string[] => {
  * 4 letters long.
  */
 export function countShortWords(words: string[]): number {
-    return 0;
+    const wordLengths: number[] = words.map((word: string): number => {
+        return word.length;
+    });
+
+    const shortWordsOnly: number[] = wordLengths.filter(
+        (length: number) => length < 4,
+    );
+    return shortWordsOnly.length;
 }
 
 /**
@@ -58,7 +94,11 @@ export function countShortWords(words: string[]): number {
  * then return true.
  */
 export function allRGB(colors: string[]): boolean {
-    return false;
+    const onlyRGB: boolean = colors.every(
+        (color: string): boolean =>
+            color === "red" || color === "blue" || color === "green",
+    );
+    return onlyRGB;
 }
 
 /**
@@ -69,7 +109,19 @@ export function allRGB(colors: string[]): boolean {
  * And the array [] would become "0=0".
  */
 export function makeMath(addends: number[]): string {
-    return "";
+    const sum: number = addends.reduce(
+        (num: number, currentValue: number) => num + currentValue,
+        0,
+    );
+    if (addends.length === 0) {
+        return "0=0";
+    }
+    const stringSum: string = sum.toString();
+    const stringAddends: string[] = addends.map((num: number): string =>
+        num.toString(),
+    );
+    const addition: string = stringAddends.join("+");
+    return `${stringSum}=${addition}`;
 }
 
 /**
@@ -82,5 +134,32 @@ export function makeMath(addends: number[]): string {
  * And the array [1, 9, 7] would become [1, 9, 7, 17]
  */
 export function injectPositive(values: number[]): number[] {
-    return [];
+    let finalValues: number[];
+    const anyNegatives: boolean = values.some(
+        (value: number): boolean => value < 0,
+    );
+    if (anyNegatives) {
+        const firstNegNumber: number = values.findIndex(
+            (value: number) => value < 0,
+        );
+        const numsToDelete: number = values.length - firstNegNumber;
+        const numsToAdd: number[] = [...values];
+        numsToAdd.splice(firstNegNumber, numsToDelete);
+        const sum: number = numsToAdd.reduce(
+            (num: number, currentValue: number) => currentValue + num,
+            0,
+        );
+        finalValues = [...values];
+        finalValues.splice(firstNegNumber + 1, 0, sum);
+    } else {
+        const sum: number = values.reduce(
+            (value: number, currentValue: number): number =>
+                value + currentValue,
+            0,
+        );
+        finalValues = [...values];
+        finalValues.push(sum);
+    }
+
+    return finalValues;
 }
