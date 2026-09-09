@@ -1,12 +1,16 @@
 import { Answer } from "./interfaces/answer";
 import { Question, QuestionType } from "./interfaces/question";
+import { duplicateQuestion, makeBlankQuestion } from "./objects";
 
 /**
  * Consumes an array of questions and returns a new array with only the questions
  * that are `published`.
  */
 export function getPublishedQuestions(questions: Question[]): Question[] {
-    return [];
+    const onlyPublished: Question[] = questions.filter(
+        (question: Question): boolean => question.published,
+    );
+    return onlyPublished;
 }
 
 /**
@@ -15,7 +19,13 @@ export function getPublishedQuestions(questions: Question[]): Question[] {
  * `expected`, and an empty array for its `options`.
  */
 export function getNonEmptyQuestions(questions: Question[]): Question[] {
-    return [];
+    const nonEmpty: Question[] = questions.filter(
+        (question: Question): boolean =>
+            question.body !== "" ||
+            question.expected !== "" ||
+            question.options.length !== 0,
+    );
+    return nonEmpty;
 }
 
 /***
@@ -24,9 +34,12 @@ export function getNonEmptyQuestions(questions: Question[]): Question[] {
  */
 export function findQuestion(
     questions: Question[],
-    id: number
+    id: number,
 ): Question | null {
-    return null;
+    const questionFound: number = questions.findIndex(
+        (question: Question): boolean => question.id === id,
+    );
+    return questionFound === -1 ? null : questions[questionFound];
 }
 
 /**
@@ -34,7 +47,10 @@ export function findQuestion(
  * with the given `id`.
  */
 export function removeQuestion(questions: Question[], id: number): Question[] {
-    return [];
+    const questionWithoutId: Question[] = questions.filter(
+        (question: Question): boolean => question.id !== id,
+    );
+    return questionWithoutId;
 }
 
 /***
@@ -42,21 +58,39 @@ export function removeQuestion(questions: Question[], id: number): Question[] {
  * questions, as an array.
  */
 export function getNames(questions: Question[]): string[] {
-    return [];
+    const justNames: string[] = questions.map(
+        (question: Question): string => question.name,
+    );
+    return justNames;
 }
 
 /***
  * Consumes an array of questions and returns the sum total of all their points added together.
  */
 export function sumPoints(questions: Question[]): number {
-    return 0;
+    const sum: number = questions
+        .map((question: Question): number => question.points)
+        .reduce(
+            (points: number, currentPoints: number): number =>
+                points + currentPoints,
+            0,
+        );
+    return sum;
 }
 
 /***
  * Consumes an array of questions and returns the sum total of the PUBLISHED questions.
  */
 export function sumPublishedPoints(questions: Question[]): number {
-    return 0;
+    const sum: number = questions
+        .filter((question: Question): boolean => question.published)
+        .map((question: Question): number => question.points)
+        .reduce(
+            (points: number, currentPoints: number): number =>
+                points + currentPoints,
+            0,
+        );
+    return sum;
 }
 
 /***
@@ -77,7 +111,7 @@ id,name,options,points,published
  * Check the unit tests for more examples!
  */
 export function toCSV(questions: Question[]): string {
-    return "";
+    return `id,name,options,points,published${questions.map((question: Question): string => `\n${question.id},${question.name},${question.options.length},${question.points},${question.published}`).join("")}`;
 }
 
 /**
@@ -86,7 +120,15 @@ export function toCSV(questions: Question[]): string {
  * making the `text` an empty string, and using false for both `submitted` and `correct`.
  */
 export function makeAnswers(questions: Question[]): Answer[] {
-    return [];
+    const answers: Answer[] = questions.map(
+        (question: Question): Answer => ({
+            questionId: question.id,
+            text: "",
+            submitted: false,
+            correct: false,
+        }),
+    );
+    return answers;
 }
 
 /***
@@ -94,7 +136,10 @@ export function makeAnswers(questions: Question[]): Answer[] {
  * each question is now published, regardless of its previous published status.
  */
 export function publishAll(questions: Question[]): Question[] {
-    return [];
+    const allPublished: Question[] = questions.map(
+        (question: Question): Question => ({ ...question, published: true }),
+    );
+    return allPublished;
 }
 
 /***
@@ -102,7 +147,13 @@ export function publishAll(questions: Question[]): Question[] {
  * are the same type. They can be any type, as long as they are all the SAME type.
  */
 export function sameType(questions: Question[]): boolean {
-    return false;
+    const types: QuestionType[] = questions.map(
+        (question: Question): QuestionType => question.type,
+    );
+    const isSameType: boolean = types.every(
+        (type: QuestionType): boolean => type === types[0],
+    );
+    return isSameType;
 }
 
 /***
@@ -114,9 +165,11 @@ export function addNewQuestion(
     questions: Question[],
     id: number,
     name: string,
-    type: QuestionType
+    type: QuestionType,
 ): Question[] {
-    return [];
+    const newQuestion: Question = makeBlankQuestion(id, name, type);
+    const newQuestions: Question[] = [...questions, newQuestion];
+    return newQuestions;
 }
 
 /***
@@ -127,9 +180,15 @@ export function addNewQuestion(
 export function renameQuestionById(
     questions: Question[],
     targetId: number,
-    newName: string
+    newName: string,
 ): Question[] {
-    return [];
+    const renamedQuestion: Question[] = questions.map(
+        (question: Question): Question =>
+            question.id === targetId ?
+                { ...question, name: newName }
+            :   { ...question },
+    );
+    return renamedQuestion;
 }
 
 /***
@@ -142,11 +201,31 @@ export function renameQuestionById(
 export function changeQuestionTypeById(
     questions: Question[],
     targetId: number,
-    newQuestionType: QuestionType
+    newQuestionType: QuestionType,
 ): Question[] {
-    return [];
+    const questionChanged: Question[] = questions.map(
+        (question: Question): Question =>
+            question.id === targetId ?
+                newQuestionType === "short_answer_question" ?
+                    { ...question, options: [], type: newQuestionType }
+                :   { ...question, type: newQuestionType }
+            :   { ...question },
+    );
+    return questionChanged;
 }
-
+/**
+ * Helper function for editOption that inserts a new option into the given options array.
+ */
+export function addNewOption(options: string[], targetOptionIndex: number, newOption: string):string[]{
+    const newOptions: string[] = [...options];
+    if(targetOptionIndex === -1){
+        newOptions.splice(newOptions.length, 0, newOption);
+    }
+    else{
+        newOptions.splice(targetOptionIndex, 1, newOption);
+    }
+    return newOptions;
+}
 /**
  * Consumes an array of Questions and produces a new array of Questions, where all
  * the Questions are the same EXCEPT for the one with the given `targetId`. That
@@ -161,10 +240,12 @@ export function editOption(
     questions: Question[],
     targetId: number,
     targetOptionIndex: number,
-    newOption: string
+    newOption: string,
 ): Question[] {
-    return [];
+    const editedOptionsQuestions:Question[] = questions.map((question:Question):Question => question.id === targetId ? ({...question, options: addNewOption(question.options, targetOptionIndex, newOption)}) : ({...question}));
+    return editedOptionsQuestions;
 }
+
 
 /***
  * Consumes an array of questions, and produces a new array based on the original array.
@@ -175,7 +256,13 @@ export function editOption(
 export function duplicateQuestionInArray(
     questions: Question[],
     targetId: number,
-    newId: number
+    newId: number,
 ): Question[] {
-    return [];
+    const questionDuplicatedIndex:number = questions.findIndex((question:Question) => question.id === targetId);
+
+    const duplicatedQuestion:Question = duplicateQuestion(newId, questions[questionDuplicatedIndex]);
+    const newQuestions:Question[] = [...questions];
+    newQuestions.splice(questionDuplicatedIndex+1,0,duplicatedQuestion);
+
+    return newQuestions;
 }
