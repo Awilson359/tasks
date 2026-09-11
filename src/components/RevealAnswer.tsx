@@ -2,5 +2,14 @@ import React, { useState } from "react";
 import { Button } from "react-bootstrap";
 
 export function RevealAnswer(): React.JSX.Element {
-    return <div>Reveal Answer</div>;
+    const[reveal, setReveal] = useState<boolean>(false);
+
+    function flipReveal():void{
+        setReveal(!reveal);
+    }
+
+    return <div>
+        <Button onClick={flipReveal}>Reveal Answer</Button>
+        {reveal && "42"}
+        </div>;
 }
